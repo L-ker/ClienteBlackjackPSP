@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blackjack Cliente WSS</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1>Blackjack Online</h1>
+          <p>Mesa en tiempo real por WSS</p>
+        </div>
+
+        <div class="topbar-actions">
+          <section class="connection-panel" aria-label="Conexion WSS">
+            <div class="connection-header">
+              <span class="connection-title">Conexion WSS</span>
+              <p id="connectionStatus" class="connection-status is-offline">Desconectado</p>
+            </div>
+            <div class="connection-row">
+              <label for="serverUrl" class="sr-only">Servidor WSS</label>
+              <input
+                id="serverUrl"
+                type="text"
+                value="wss://localhost:8443"
+                autocomplete="off"
+              />
+              <button id="connectBtn" type="button" class="btn btn-secondary">
+                Conectar
+              </button>
+            </div>
+          </section>
+
+          <div class="auth-actions">
+            <button
+              id="openLoginModalBtn"
+              type="button"
+              class="btn btn-secondary auth-btn"
+            >
+              Iniciar sesion
+            </button>
+            <button
+              id="openRegisterModalBtn"
+              type="button"
+              class="btn btn-primary auth-btn"
+            >
+              Registrarse
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="main-area">
+          <section id="gamePanel" class="game-board hidden">
+            <div class="mesa">
+              <div class="game-top">
+                <h2>Mesa de juego</h2>
+                <p id="sessionInfo">Sesion: -</p>
+              </div>
+
+              <div class="actions">
+                <button id="startGameBtn" type="button" class="btn btn-primary">
+                  EMPEZAR PARTIDA
+                </button>
+                <button id="hitBtn" type="button" class="btn btn-action" disabled>
+                  PEDIR CARTA
+                </button>
+                <button id="standBtn" type="button" class="btn btn-action" disabled>
+                  PLANTARSE
+                </button>
+              </div>
+
+              <form id="betForm" class="bet-form">
+                <label for="betAmount">Apuesta</label>
+                <input id="betAmount" type="number" min="1" step="1" required />
+                <button type="submit" class="btn btn-warning">APOSTAR</button>
+              </form>
+
+              <div class="summary-cards">
+                <article class="summary-card">
+                  <span class="summary-label">Ronda</span>
+                  <strong id="roundValue">-</strong>
+                </article>
+                <article class="summary-card">
+                  <span class="summary-label">Saldo</span>
+                  <strong id="moneyValue">-</strong>
+                </article>
+                <article class="summary-card">
+                  <span class="summary-label">Apuesta actual</span>
+                  <strong id="betValue">-</strong>
+                </article>
+                <article class="summary-card">
+                  <span class="summary-label">Turno</span>
+                  <strong id="turnValue">-</strong>
+                </article>
+              </div>
+              <p id="roundInfo" class="sr-only">Ronda: - | Dinero: - | Apuesta: -</p>
+
+              <div class="state-grid">
+                <article class="hand-panel">
+                  <h3>Jugador</h3>
+                  <div id="playerCards" class="cards-row"></div>
+                  <p id="playerValue">Valor: -</p>
+                </article>
+                <article class="hand-panel">
+                  <h3>Dealer</h3>
+                  <div id="dealerCards" class="cards-row"></div>
+                  <p id="dealerValue">Valor: -</p>
+                </article>
+              </div>
+
+              <section class="log-panel">
+                <h3>Acciones de la partida</h3>
+                <ul id="gameLog"></ul>
+              </section>
+            </div>
+          </section>
+
+          <section id="historyPanel" class="history-panel hidden">
+            <div class="history-header">
+              <h2>Historial de partidas</h2>
+              <button id="loadHistoryBtn" type="button" class="btn btn-secondary">
+                MOSTRAR HISTORIAL DE PARTIDAS
+              </button>
+            </div>
+            <div class="history-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Saldo inicial</th>
+                    <th>Saldo final</th>
+                    <th>Rondas</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <aside id="messagesSidebar" class="messages-sidebar">
+          <section class="messages-panel">
+            <div class="messages-head">
+              <h2>Mensajes</h2>
+            </div>
+            <p id="statusMessage" class="status-message">Esperando conexion...</p>
+            <ul id="messageFeed"></ul>
+          </section>
+        </aside>
+      </main>
+
+      <button
+        id="toggleMessagesBtn"
+        type="button"
+        class="btn btn-secondary messages-toggle"
+        aria-expanded="false"
+      >
+        Mensajes
+      </button>
+    </div>
+
+    <div id="authOverlay" class="modal-overlay hidden" aria-hidden="true">
+      <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+        <button type="button" class="modal-close" data-close-modal="true" aria-label="Cerrar">
+          X
+        </button>
+        <h2 id="loginModalTitle">Iniciar sesion</h2>
+        <form id="loginForm" class="auth-form">
+          <label for="loginUsername">Usuario</label>
+          <input id="loginUsername" name="username" type="text" required />
+          <label for="loginPassword">Contrasena</label>
+          <input id="loginPassword" name="password" type="password" required />
+          <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+      </div>
+
+      <div id="registerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+        <button type="button" class="modal-close" data-close-modal="true" aria-label="Cerrar">
+          X
+        </button>
+        <h2 id="registerModalTitle">Registrarse</h2>
+        <form id="registerForm" class="auth-form">
+          <label for="registerUsername">Usuario</label>
+          <input id="registerUsername" name="username" type="text" required />
+          <label for="registerPassword">Contrasena</label>
+          <input id="registerPassword" name="password" type="password" required />
+          <button type="submit" class="btn btn-primary">Registrar</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="./js/socket.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/game.js"></script>
+    <script src="./js/history.js"></script>
+  </body>
+</html>
